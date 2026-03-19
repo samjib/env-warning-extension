@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "Environment Warning",
+  "version": "1.0.0",
+  "description": "Adds a configurable warning banner and favicon badge on specified domains",
+  "permissions": ["storage"],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Environment Warning"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://*/*", "http://*/*"],
+      "js": ["content.js"],
+      "run_at": "document_start"
+    }
+  ]
+}

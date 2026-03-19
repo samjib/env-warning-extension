@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  :root {
+    --bg-base: #16171a;
+    --bg-raised: #1e1f23;
+    --bg-input: #26272c;
+    --bg-hover: #2c2d33;
+    --border: #33343a;
+    --border-focus: #52535c;
+    --text-primary: #e8e9ed;
+    --text-secondary: #9a9ca5;
+    --text-muted: #85878f;
+    --accent: #6c8cff;
+    --accent-hover: #8aa4ff;
+    --danger: #e05252;
+    --danger-hover: #f06868;
+    --success: #3a8a5c;
+    --success-hover: #45a06a;
+    --toggle-track: #33343a;
+    --toggle-track-on: #4a6adf;
+    --toggle-knob: #e8e9ed;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    width: 400px;
+    background: var(--bg-base);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 13px;
+    color: var(--text-primary);
+    overflow-x: hidden;
+  }
+
+  /* ─── Header ─────────────────────────────────────── */
+  .header {
+    padding: 16px 18px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .header-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #e05252 0%, #f0a030 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: -0.5px;
+    flex-shrink: 0;
+  }
+
+  .header-title {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--text-primary);
+  }
+
+  .header-subtitle {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 400;
+  }
+
+  /* ─── Toggle switch ──────────────────────────────── */
+  .toggle {
+    position: relative;
+    width: 36px;
+    height: 20px;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+
+  .toggle input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+    position: absolute;
+  }
+
+  .toggle input:focus-visible + .toggle-track {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .toggle-track {
+    position: absolute;
+    inset: 0;
+    background: var(--toggle-track);
+    border-radius: 10px;
+    transition: background 0.2s ease;
+  }
+
+  .toggle input:checked + .toggle-track {
+    background: var(--toggle-track-on);
+  }
+
+  .toggle-knob {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 16px;
+    height: 16px;
+    background: var(--toggle-knob);
+    border-radius: 50%;
+    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+  }
+
+  .toggle input:checked ~ .toggle-knob {
+    transform: translateX(16px);
+  }
+
+  .toggle-sm {
+    width: 30px;
+    height: 16px;
+  }
+
+  .toggle-sm .toggle-track { border-radius: 8px; }
+
+  .toggle-sm .toggle-knob {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+  }
+
+  .toggle-sm input:checked ~ .toggle-knob {
+    transform: translateX(14px);
+  }
+
+  /* ─── Add form ───────────────────────────────────── */
+  .add-section {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .add-toggle-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: none;
+    border: none;
+    color: var(--accent);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 0;
+    letter-spacing: 0.02em;
+    transition: color 0.15s;
+  }
+
+  .add-toggle-btn:hover { color: var(--accent-hover); }
+
+  .add-toggle-btn .chevron {
+    display: inline-block;
+    transition: transform 0.2s ease;
+    font-size: 10px;
+  }
+
+  .add-toggle-btn.open .chevron {
+    transform: rotate(90deg);
+  }
+
+  .add-form {
+    display: none;
+    padding-top: 12px;
+  }
+
+  .add-form.visible { display: block; }
+
+  .field {
+    margin-bottom: 8px;
+  }
+
+  .field-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 4px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .field-label-hint {
+    color: var(--text-muted);
+    text-transform: none;
+    font-weight: 400;
+  }
+
+  .text-input {
+    width: 100%;
+    padding: 8px 10px;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text-primary);
+    font-family: ui-monospace, "Cascadia Code", "Segoe UI Mono", Consolas, monospace;
+    font-size: 12.5px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .text-input::placeholder {
+    color: var(--text-muted);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+
+  .text-input:focus { border-color: var(--border-focus); }
+
+  .text-input.label-input {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-weight: 500;
+  }
+
+  /* ─── Colour picker ──────────────────────────────── */
+  .colour-fields {
+    display: flex;
+    gap: 16px;
+  }
+
+  .colour-field {
+    flex: 1;
+  }
+
+  .swatches {
+    display: flex;
+    gap: 3px;
+    margin-bottom: 6px;
+  }
+
+  .swatch {
+    width: 20px;
+    height: 20px;
+    border-radius: 5px;
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: border-color 0.12s, transform 0.12s;
+    flex-shrink: 0;
+    appearance: none;
+    -webkit-appearance: none;
+    padding: 0;
+    font-size: 0;
+  }
+
+  .swatch:hover {
+    border-color: rgba(255,255,255,0.25);
+    transform: scale(1.1);
+  }
+
+  .swatch.selected {
+    border-color: var(--text-primary);
+    transform: scale(1.1);
+  }
+
+  .hex-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .hex-input {
+    flex: 1;
+    padding: 5px 8px;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    color: var(--text-primary);
+    font-family: ui-monospace, "Cascadia Code", "Segoe UI Mono", Consolas, monospace;
+    font-size: 11.5px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .hex-input:focus { border-color: var(--border-focus); }
+
+  .preview-dot {
+    width: 20px;
+    height: 20px;
+    border-radius: 5px;
+    border: 1px solid rgba(255,255,255,0.1);
+    flex-shrink: 0;
+  }
+
+  /* ─── Live preview bar ───────────────────────────── */
+  .preview-bar {
+    margin-top: 12px;
+    margin-bottom: 10px;
+    border-radius: 6px;
+    overflow: hidden;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    transition: all 0.2s;
+    opacity: 0.85;
+  }
+
+  .preview-bar.thin {
+    height: 6px;
+  }
+
+  /* ─── Segmented control ───────────────────────────── */
+  .seg-control {
+    display: flex;
+    gap: 2px;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 2px;
+  }
+
+  .seg-btn {
+    flex: 1;
+    padding: 5px 8px;
+    background: transparent;
+    border: none;
+    border-radius: 4px;
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+
+  .seg-btn:hover {
+    color: var(--text-primary);
+    background: var(--bg-hover);
+  }
+
+  .seg-btn.active {
+    background: var(--border-focus);
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  /* ─── Buttons ────────────────────────────────────── */
+  .btn-add {
+    width: 100%;
+    padding: 9px 12px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 0.02em;
+    transition: background 0.15s;
+  }
+
+  .btn-add:hover { background: var(--accent-hover); }
+
+  .error-msg {
+    color: var(--danger);
+    font-size: 11.5px;
+    margin-bottom: 8px;
+    display: none;
+  }
+
+  /* ─── Entry list ─────────────────────────────────── */
+  .list-section {
+    padding: 0;
+  }
+
+  .entry-list {
+    list-style: none;
+    max-height: 320px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+
+  .entry-list::-webkit-scrollbar { width: 4px; }
+  .entry-list::-webkit-scrollbar-track { background: transparent; }
+  .entry-list::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 2px;
+  }
+
+  .entry {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 18px;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.12s;
+  }
+
+  .entry:hover { background: var(--bg-raised); }
+
+  .entry.disabled { opacity: 0.4; }
+
+  .entry-colour {
+    width: 4px;
+    height: 28px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  .entry-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .entry-domain {
+    font-family: ui-monospace, "Cascadia Code", "Segoe UI Mono", Consolas, monospace;
+    font-size: 12px;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.4;
+  }
+
+  .entry-label {
+    font-size: 11px;
+    color: var(--text-secondary);
+    line-height: 1.3;
+  }
+
+  .entry-label.muted {
+    color: var(--text-muted);
+    font-style: italic;
+  }
+
+  .entry-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .btn-remove {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 16px;
+    cursor: pointer;
+    padding: 2px 4px;
+    line-height: 1;
+    border-radius: 4px;
+    transition: color 0.12s, background 0.12s;
+  }
+
+  .btn-remove:hover {
+    color: var(--danger);
+    background: rgba(224, 82, 82, 0.1);
+  }
+
+  .btn-edit {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: color 0.12s, border-color 0.12s, background 0.12s;
+    white-space: nowrap;
+  }
+
+  .btn-edit:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+    background: rgba(108, 140, 255, 0.06);
+  }
+
+  .entry.editing {
+    background: rgba(108, 140, 255, 0.08);
+    border-left: 2px solid var(--accent);
+    padding-left: 16px;
+  }
+
+  .btn-add.editing {
+    background: var(--success);
+  }
+
+  .btn-add.editing:hover {
+    background: var(--success-hover);
+  }
+
+  .empty-state {
+    padding: 32px 18px;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  .empty-state-icon {
+    font-size: 24px;
+    margin-bottom: 8px;
+    opacity: 0.4;
+  }
+</style>
+</head>
+<body>
+  <!-- ─── Header ──────────────────────────────────── -->
+  <header class="header">
+    <div class="header-left">
+      <div class="header-icon">!</div>
+      <div>
+        <div class="header-title">Environment Warning</div>
+        <div class="header-subtitle">Banner &amp; favicon badges for tagged domains</div>
+      </div>
+    </div>
+    <label class="toggle" aria-label="Enable or disable all warnings">
+      <input type="checkbox" id="globalToggle" role="switch" checked />
+      <div class="toggle-track"></div>
+      <div class="toggle-knob"></div>
+    </label>
+  </header>
+
+  <!-- ─── Add form ────────────────────────────────── -->
+  <div class="add-section">
+    <button class="add-toggle-btn" id="addToggleBtn" aria-expanded="false">
+      <span class="chevron">&#9654;</span>
+      Add environment
+    </button>
+
+    <div class="add-form" id="addForm">
+      <div class="field">
+        <label class="field-label" for="domainInput">Domain</label>
+        <input type="text" class="text-input" id="domainInput" placeholder="app.example.com" spellcheck="false" />
+      </div>
+      <div class="field">
+        <label class="field-label" for="labelInput">Label <span class="field-label-hint">(optional — leave empty for thin bar)</span></label>
+        <input type="text" class="text-input label-input" id="labelInput" placeholder="PRODUCTION" />
+      </div>
+
+      <div class="colour-fields">
+        <div class="colour-field">
+          <label class="field-label">Banner colour</label>
+          <div class="swatches" id="bgSwatches"></div>
+          <div class="hex-row">
+            <input type="text" class="hex-input" id="bgHex" value="#d32f2f" maxlength="7" spellcheck="false" />
+            <div class="preview-dot" id="bgPreview"></div>
+          </div>
+        </div>
+        <div class="colour-field">
+          <label class="field-label">Text colour</label>
+          <div class="swatches" id="fgSwatches"></div>
+          <div class="hex-row">
+            <input type="text" class="hex-input" id="fgHex" value="#ffffff" maxlength="7" spellcheck="false" />
+            <div class="preview-dot" id="fgPreview"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label">Display</label>
+        <div class="seg-control" id="displayMode">
+          <button class="seg-btn active" data-value="both">Both</button>
+          <button class="seg-btn" data-value="banner">Banner only</button>
+          <button class="seg-btn" data-value="favicon">Favicon only</button>
+        </div>
+      </div>
+
+      <div class="preview-bar" id="previewBar">PRODUCTION</div>
+
+      <p class="error-msg" id="error"></p>
+      <button class="btn-add" id="addBtn">Add environment</button>
+    </div>
+  </div>
+
+  <!-- ─── Entry list ──────────────────────────────── -->
+  <div class="list-section">
+    <ul class="entry-list" id="entryList" aria-label="Configured environments"></ul>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
